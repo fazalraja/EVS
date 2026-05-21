@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVS Game Room 🧩 | Play & Learn!</title>
+  
+  <!-- Reusable Activity styling framework -->
+  <link rel="stylesheet" href="../activity-template.css">
+</head>
+<body>
+
+  <!-- Fullscreen Celebration Confetti Overlay Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="activity-container">
+    
+    <!-- Game Top Header Board -->
+    <header class="game-header">
+      <a href="../../index.html" class="btn-back-home" id="backHomeBtn">
+        ⬅️ Go Home
+      </a>
+      <button class="btn-fullscreen-toggle" id="fullscreenToggleBtn" title="Toggle Fullscreen Mode">
+        🖥️ Fullscreen
+      </button>
+      <div class="score-badge">
+        <span>⭐ Score:</span>
+        <span id="scoreDisplay">0</span>
+      </div>
+    </header>
+
+    <!-- Interactive Game Chalkboard -->
+    <main class="quiz-board" id="quizBoard">
+      <!-- Progress Bar Tube -->
+      <div class="progress-tube">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      
+      <!-- Big Playful Question Text -->
+      <h2 class="question-text" id="questionText">Loading EVS Quiz...</h2>
+      
+      <!-- Thematic Graphic representation -->
+      <div class="question-graphic-container">
+        <img id="questionGraphic" src="../../assets/images/chapter-body.svg" alt="EVS Illustration">
+      </div>
+      
+      <!-- Options Selection Cards -->
+      <div class="options-grid" id="optionsGrid">
+        <!-- Dynamically rendered options go here -->
+      </div>
+    </main>
+
+    <!-- Congratulations Trophy Screen -->
+    <section class="congrats-board" id="congratsBoard">
+      <div class="congrats-trophy">🏆</div>
+      <h2 class="congrats-title" id="congratsTitle">Super Star! 🌟</h2>
+      <p class="congrats-subtitle" id="congratsSubtitle">You scored 5 out of 5! You are an EVS Nature Hero!</p>
+      
+      <button class="btn-game-restart" id="restartBtn">
+        🔄 Play Again!
+      </button>
+    </section>
+
+  </div>
+
+  <!-- Framework sound/confetti dependencies -->
+  <script src="../activity-template.js"></script>
+
+  <!-- Dynamic Game Engine -->
+  <script>
+    // 1. Full EVS Question Bank mapping
+    const quizBank = {
+      body: [
+        {
+          question: "Which organ helps us see the beautiful green trees and flowers? 🌸",
+          image: "../../assets/images/chapter-body.svg",
+          options: ["Eyes 👀", "Ears 👂", "Nose 👃", "Legs 🏃‍♂️"],
+          correctIndex: 0
+        },
+        {
+          question: "Which body part helps us run, jump, and climb hills? 🧗‍♂️",
+          image: "../../assets/images/chapter-body.svg",
+          options: ["Hands ✍️", "Teeth 🦷", "Legs 🏃‍♂️", "Hair 💇‍♂️"],
+          correctIndex: 2
+        },
+        {
+          question: "How many hands do we have to draw, write, and play games? 🎨",
+          image: "../../assets/images/chapter-body.svg",
+          options: ["One Hand 🖐️", "Two Hands 🖐️🖐️", "Three Hands!", "No Hands"],
+          correctIndex: 1
+        },
+        {
+          question: "Which body part hears the sweet songs of birds chirping? 🐦",
+          image: "../../assets/images/chapter-body.svg",
+          options: ["Eyes 👀", "Hands 🖐️", "Ears 👂", "Mouth 👄"],
+          correctIndex: 2
+        },
+        {
+          question: "What is a good habit to keep our body healthy and clean? 🌟",
+          image: "../../assets/images/chapter-body.svg",
+          options: ["Eating lots of candy 🍬", "Bathing daily 🛀", "Sleeping very late ⏰", "Playing in the dirt 🕳️"],
+          correctIndex: 1
+        }
+      ],
+      plants: [
+        {
+          question: "Which part of the plant stays hidden under the soil and drinks water? 💧",
+          image: "../../assets/images/chapter-plants.svg",
+          options: ["Flowers 🌸", "Roots 🪵", "Leaves 🍃", "Fruits 🍎"],
+          correctIndex: 1
+        },
+        {
+          question: "What do green leaves need from the sky to cook food for the plant? ☀️",
+          image: "../../assets/images/chapter-plants.svg",
+          options: ["Rainwater only 🌧️", "Soda pop 🥤", "Sunshine ☀️", "Ice cubes 🧊"],
+          correctIndex: 2
+        },
+        {
+          question: "What does a beautiful flower slowly grow and turn into? 🌸",
+          image: "../../assets/images/chapter-plants.svg",
+          options: ["A sweet Fruit 🍎", "A dry Branch 🪵", "A Caterpillar 🐛", "A rock 🪨"],
+          correctIndex: 0
+        },
+        {
+          question: "Very tall plants with big woody trunks are called: 🌳",
+          image: "../../assets/images/chapter-plants.svg",
+          options: ["Herbs 🍃", "Shrubs 🌹", "Climbers 🍇", "Trees 🌳"],
+          correctIndex: 3
+        },
+        {
+          question: "Why should we plant more green trees around our houses? 🏡",
+          image: "../../assets/images/chapter-plants.svg",
+          options: ["To block the sun", "To get clean and fresh air 💨", "To make it look dark", "To attract insects"],
+          correctIndex: 1
+        }
+      ],
+      animals: [
+        {
+          question: "Which helper animal gives us fresh, healthy milk to drink every day? 🥛",
+          image: "../../assets/images/chapter-animals.svg",
+          options: ["Cow 🐄", "Lion 🦁", "Dog 🐕", "Eagle 🦅"],
+          correctIndex: 0
+        },
+        {
+          question: "Where do wild animals like tigers, pandas, and elephants live? 🐘",
+          image: "../../assets/images/chapter-animals.svg",
+          options: ["In our living room 🛋️", "In deep green forests 🌳", "In a sandbox 🏖️", "In school 🏫"],
+          correctIndex: 1
+        },
+        {
+          question: "How do birds fly high in the sky to search for food? 🐦",
+          image: "../../assets/images/chapter-animals.svg",
+          options: ["With their soft tails 🐕", "With their wings 🦅", "By running fast 🏃‍♂️", "Using balloons 🎈"],
+          correctIndex: 1
+        },
+        {
+          question: "Which insect makes delicious honey from sweet flowers? 🍯",
+          image: "../../assets/images/chapter-animals.svg",
+          options: ["Beetle 🪲", "Honeybee 🐝", "Mosquito 🦟", "Butterfly 🦋"],
+          correctIndex: 1
+        },
+        {
+          question: "How should we treat animal friends living around us? 🐾",
+          image: "../../assets/images/chapter-animals.svg",
+          options: ["Throw stones at them 🪨", "Keep them thirsty", "Be kind and feed them 🥛❤️", "Scare them away"],
+          correctIndex: 2
+        }
+      ],
+      water: [
+        {
+          question: "What is the main source of fresh water on our beautiful Earth? 🌧️",
+          image: "../../assets/images/chapter-water.svg",
+          options: ["Bottled juice 🧃", "Clouds bringing Rain 🌧️", "Fountains ⛲", "The salty ocean 🌊"],
+          correctIndex: 1
+        },
+        {
+          question: "Which of the following is NOT a good use of fresh water? 💧",
+          image: "../../assets/images/chapter-water.svg",
+          options: ["Drinking when thirsty 🥛", "Watering green plants 🌻", "Bathing to keep clean 🛀", "Leaving the tap running empty 🚰"],
+          correctIndex: 3
+        },
+        {
+          question: "How can we save fresh water inside our bathrooms? 🪥",
+          image: "../../assets/images/chapter-water.svg",
+          options: ["Close the tap while brushing 🚰", "Take very long showers 🚿", "Play with water balloons 🎈", "Pour water on the floor"],
+          correctIndex: 0
+        },
+        {
+          question: "Why should we drink clean and filtered water? 🦠",
+          image: "../../assets/images/chapter-water.svg",
+          options: ["To turn our tongue blue", "To stay healthy and free from germs! 🌟", "To look like a fish 🐠", "Because it tastes like candy 🍬"],
+          correctIndex: 1
+        },
+        {
+          question: "Who needs water to stay alive? 🦁🌱🧑",
+          image: "../../assets/images/chapter-water.svg",
+          options: ["Only humans", "Only green plants", "Only forest animals", "All living things! 🌟"],
+          correctIndex: 3
+        }
+      ],
+      earth: [
+        {
+          question: "Earth is our beautiful blue-green home! How can we protect it? 🌍",
+          image: "../../assets/images/chapter-earth.svg",
+          options: ["Throw trash on roads 🗑️", "By recycling and planting trees! ♻️🌳", "Cut down forests 🪓", "Leave lights on empty rooms 💡"],
+          correctIndex: 1
+        },
+        {
+          question: "What are the famous three R's that help save the environment? ♻️",
+          image: "../../assets/images/chapter-earth.svg",
+          options: ["Run, Read, and Ride", "Reduce, Reuse, and Recycle ♻️", "Roar, Reach, and Roll", "Rest, Ripe, and Rise"],
+          correctIndex: 1
+        },
+        {
+          question: "What should we use instead of single-use plastic bags? 🛍️",
+          image: "../../assets/images/chapter-earth.svg",
+          options: ["Metal foil", "Nothing", "Playful paper or cloth bags 👜", "Plastic wrappers"],
+          correctIndex: 2
+        },
+        {
+          question: "Saving electricity saves our Earth! What is a good habit? 💡",
+          image: "../../assets/images/chapter-earth.svg",
+          options: ["Switch off fans when leaving rooms 💡", "Keep TV playing all day 📺", "Use all lights at once", "Play video games overnight"],
+          correctIndex: 0
+        },
+        {
+          question: "What happens when massive trees in forests are cut down? 🪓🌳",
+          image: "../../assets/images/chapter-earth.svg",
+          options: ["Clean air increases", "Animals lose their homes 🦌🐦", "Rain increases", "Earth becomes cooler"],
+          correctIndex: 1
+        }
+      ]
+    };
+
+    // 2. Play Loop Variables
+    let activeQuestions = [];
+    let currentQIndex = 0;
+    let score = 0;
+    let confetti = null;
+
+    // Load elements
+    const questionText = document.getElementById("questionText");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const questionGraphic = document.getElementById("questionGraphic");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const progressFill = document.getElementById("progressFill");
+    
+    const quizBoard = document.getElementById("quizBoard");
+    const congratsBoard = document.getElementById("congratsBoard");
+    const congratsTitle = document.getElementById("congratsTitle");
+    const congratsSubtitle = document.getElementById("congratsSubtitle");
+    const restartBtn = document.getElementById("restartBtn");
+    const backHomeBtn = document.getElementById("backHomeBtn");
+
+    // Sound effect on hovering home button
+    backHomeBtn.addEventListener("mouseenter", playSelect);
+
+    // Initial load
+    document.addEventListener("DOMContentLoaded", () => {
+      // Create Confetti Emitter
+      confetti = new ConfettiEngine("confettiCanvas");
+
+      // Extract Game Mode (Query Parameter: ?type=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      let gameMode = urlParams.get("type") || "body";
+      
+      // Fallback aliases
+      if (gameMode === "air") gameMode = "water";
+      if (gameMode === "forests") gameMode = "earth";
+      if (gameMode === "food") gameMode = "body";
+
+      // Bind dynamic question deck
+      activeQuestions = quizBank[gameMode] || quizBank.body;
+
+      startQuiz();
+    });
+
+    function startQuiz() {
+      currentQIndex = 0;
+      score = 0;
+      scoreDisplay.innerText = score;
+      
+      congratsBoard.style.display = "none";
+      quizBoard.style.display = "block";
+      
+      confetti.stop();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[currentQIndex];
+      
+      // Render Title
+      questionText.innerText = q.question;
+      
+      // Load Illustration
+      questionGraphic.src = q.image;
+      
+      // Fill Progress Bar
+      const percentage = (currentQIndex / activeQuestions.length) * 100;
+      progressFill.style.width = `${percentage}%`;
+      
+      // Clear Options
+      optionsGrid.innerHTML = "";
+      
+      // Render Choices
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-card";
+        btn.innerText = opt;
+        
+        btn.addEventListener("mouseenter", playSelect);
+        btn.addEventListener("click", () => handleAnswerSelect(idx, btn));
+        
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelect(selectedIndex, selectedBtn) {
+      const q = activeQuestions[currentQIndex];
+      const allOptionBtns = optionsGrid.querySelectorAll(".option-card");
+      
+      // Disable further clicks during slide delay
+      allOptionBtns.forEach(btn => btn.style.pointerEvents = "none");
+      
+      if (selectedIndex === q.correctIndex) {
+        // Correct Choice
+        score++;
+        scoreDisplay.innerText = score;
+        selectedBtn.classList.add("correct");
+        playCorrectSound();
+      } else {
+        // Wrong Choice
+        selectedBtn.classList.add("wrong");
+        // Highlight correct one
+        allOptionBtns[q.correctIndex].classList.add("correct");
+        playWrongSound();
+      }
+
+      // 1.2 seconds delay to let kid review, then advance
+      setTimeout(() => {
+        currentQIndex++;
+        if (currentQIndex < activeQuestions.length) {
+          renderQuestion();
+        } else {
+          // Finished all questions!
+          endQuiz();
+        }
+      }, 1400);
+    }
+
+    function endQuiz() {
+      // Complete bar
+      progressFill.style.width = "100%";
+      
+      quizBoard.style.display = "none";
+      congratsBoard.style.display = "block";
+      
+      playWinFanfare();
+      confetti.start();
+
+      // Adaptive text based on final grade
+      if (score === activeQuestions.length) {
+        congratsTitle.innerText = "Wow! Super Star! 🌟🏆";
+        congratsSubtitle.innerText = `You scored a perfect ${score} out of ${activeQuestions.length}! You are a certified EVS Nature Hero! 🌱🦋`;
+      } else if (score >= 3) {
+        congratsTitle.innerText = "Awesome Job! 🌻🌱";
+        congratsSubtitle.innerText = `You scored ${score} out of ${activeQuestions.length}! You understand our nature very well! Keep it up! 🐿️`;
+      } else {
+        congratsTitle.innerText = "Great Try! 🌳✨";
+        congratsSubtitle.innerText = `You scored ${score} out of ${activeQuestions.length}. Let's play and read chapter animations again to become a star! 🌟`;
+      }
+    }
+
+    // Restart button handlers
+    restartBtn.addEventListener("mouseenter", playSelect);
+    restartBtn.addEventListener("click", () => {
+      playSelect();
+      startQuiz();
+    });
+
+    // Dynamic Activity Fullscreen Handler
+    const fullscreenToggleBtn = document.getElementById("fullscreenToggleBtn");
+    
+    fullscreenToggleBtn.addEventListener("mouseenter", playSelect);
+    fullscreenToggleBtn.addEventListener("click", () => {
+      playSelect();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+          fullscreenToggleBtn.innerHTML = "📴 Exit Fullscreen";
+        }).catch(err => {
+          console.warn("Fullscreen request blocked: ", err);
+        });
+      } else {
+        document.exitFullscreen();
+        fullscreenToggleBtn.innerHTML = "🖥️ Fullscreen";
+      }
+    });
+
+    // Synced Fullscreen State Change Listener
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        fullscreenToggleBtn.innerHTML = "🖥️ Fullscreen";
+      } else {
+        fullscreenToggleBtn.innerHTML = "📴 Exit Fullscreen";
+      }
+    });
+  </script>
+</body>
+</html>
